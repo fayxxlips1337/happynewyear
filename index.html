@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>С наступающим 2027</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-dark: #16110D;
+      --bg-warm: #241A12;
+      --card-bg: rgba(42, 31, 23, 0.72);
+      --card-border: #5C432D;
+      --accent: #E6A960;
+      --accent-glow: rgba(230, 169, 96, 0.25);
+      --text-main: #F5EBDD;
+      --text-muted: #B8A38E;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 20% 8%, rgba(230, 169, 96, 0.14), transparent 40%),
+        radial-gradient(circle at 82% 88%, rgba(230, 169, 96, 0.10), transparent 42%),
+        linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-warm) 52%, var(--bg-dark) 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Фоновые canvas с тёплыми огоньками и искрами */
+    #ambient-canvas,
+    #spark-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #ambient-canvas {
+      z-index: 0;
+    }
+
+    #spark-canvas {
+      z-index: 40;
+    }
+
+    /* Полупрозрачные стеклянные карточки */
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+    }
+
+    /* Фокус на нижней части вертикального кадра, где спит кот */
+    .photo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 75%;
+    }
+
+    /* Анимация появления блоков при прокрутке */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Кнопка с янтарным акцентом */
+    .btn-amber {
+      background: linear-gradient(135deg, #E6A960 0%, #D49144 100%);
+      color: #16110D;
+      box-shadow: 0 8px 24px var(--accent-glow);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-amber:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 10px 28px rgba(230, 169, 96, 0.34);
+    }
+
+    .btn-amber:active {
+      transform: scale(0.98);
+    }
+
+    /* 4 минималистичные полоски эквалайзера */
+    .eq-bar {
+      width: 3px;
+      border-radius: 9999px;
+      background-color: var(--accent);
+      height: 5px;
+      opacity: 0.45;
+      transition: opacity 0.25s ease, height 0.25s ease;
+    }
+
+    .is-playing .eq-bar {
+      opacity: 1;
+      animation: eqPulse 0.9s ease-in-out infinite;
+    }
+
+    .is-playing .eq-bar:nth-child(2) {
+      animation-delay: 0.18s;
+      animation-duration: 0.78s;
+    }
+
+    .is-playing .eq-bar:nth-child(3) {
+      animation-delay: 0.36s;
+      animation-duration: 0.96s;
+    }
+
+    .is-playing .eq-bar:nth-child(4) {
+      animation-delay: 0.12s;
+      animation-duration: 0.84s;
+    }
+
+    @keyframes eqPulse {
+      0%, 100% { height: 5px; }
+      50% { height: 18px; }
+    }
+
+    /* Кастомные ползунки прогресса и громкости */
+    .amber-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(245, 235, 221, 0.14);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .amber-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 9999px;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(230, 169, 96, 0.55);
+      border: 2px solid #16110D;
+      transition: transform 0.15s ease;
+    }
+
+    .amber-range::-webkit-slider-thumb:active {
+      transform: scale(1.18);
+    }
+
+    .amber-range::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 9999px;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(230, 169, 96, 0.55);
+      border: 2px solid #16110D;
+      transition: transform 0.15s ease;
+    }
+
+    /* Плавная смена текста записки */
+    .note-box {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .note-box.is-updating {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+
+    /* Стилизация чекбоксов */
+    .plan-checkbox:checked + .plan-box {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #16110D;
+    }
+
+    .plan-checkbox:checked ~ .plan-label {
+      color: rgba(184, 163, 142, 0.55);
+      text-decoration: line-through;
+      text-decoration-color: rgba(230, 169, 96, 0.55);
+    }
+
+    /* Мини-тост уведомления */
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#E6A960]/30 selection:text-[#F5EBDD]">
+
+  <!-- Фоновый canvas с мягкими тёплыми огоньками -->
+  <canvas id="ambient-canvas"></canvas>
+  <!-- Canvas для золотистых искр при открытии записки -->
+  <canvas id="spark-canvas"></canvas>
+
+  <!-- Настоящий HTML5 audio без автозапуска -->
+  <audio id="bgAudio" src="track.mp3" loop preload="metadata"></audio>
+
+  <!-- Основной мобильный контейнер -->
+  <main class="relative z-10 w-full max-w-[440px] mx-auto px-4 pt-9 pb-12 space-y-5">
+
+    <!-- 1. Компактный верхний блок -->
+    <header class="text-center space-y-1.5 reveal visible">
+      <h1 id="hero-title" class="text-[28px] leading-tight font-bold tracking-tight text-[#F5EBDD]">
+        Тот самый вечер
+      </h1>
+      <p id="hero-subtitle" class="text-sm text-[#B8A38E]">
+        Ноябрь 2026 • воспоминание
+      </p>
+    </header>
+
+    <!-- 2. Рамка для фото -->
+    <section class="glass-card p-3.5 space-y-3 reveal visible">
+      <div
+        id="photo-frame"
+        class="relative w-full aspect-[4/5] rounded-[14px] overflow-hidden bg-[#1D150F] border border-[#5C432D]/70 flex items-center justify-center"
+      >
+        <img
+          id="photo-img"
+          src="photo.jpg"
+          alt="Вечерний кадр"
+          class="photo-img"
+        />
+
+        <!-- Тёмно-янтарная заглушка, если photo.jpg ещё не добавлен -->
+        <button
+          id="photo-placeholder"
+          type="button"
+          class="hidden absolute inset-0 w-full h-full flex flex-col items-center justify-center gap-3 px-6 text-center bg-[#1D150F] hover:bg-[#241A12] transition cursor-pointer"
+        >
+          <span class="w-12 h-12 rounded-full border border-[#E6A960]/40 bg-[#E6A960]/10 flex items-center justify-center text-[#E6A960]">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h2l1.2-1.6A2 2 0 019.8 2.6h4.4a2 2 0 011.6.8L17 5h2a2 2 0 012 2v11a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+              <circle cx="12" cy="12" r="3.5" />
+            </svg>
+          </span>
+          <span class="space-y-1">
+            <span class="block text-sm font-semibold text-[#F5EBDD]">Выбрать фото для предпросмотра</span>
+            <span class="block text-xs text-[#B8A38E]">для публикации положи photo.jpg в ту же папку</span>
+          </span>
+        </button>
+
+        <input id="photo-input" type="file" accept="image/*" class="hidden" />
+      </div>
+
+      <div class="flex items-center justify-between gap-3 px-1">
+        <p id="photo-caption" class="text-[13px] text-[#B8A38E] leading-snug">
+          Тот вечер с котом
+        </p>
+
+        <button
+          id="photo-change-btn"
+          type="button"
+          class="shrink-0 rounded-full px-3 py-1.5 text-xs font-medium text-[#E6A960] border border-[#5C432D] bg-[#241A12]/80 hover:bg-[#2F2218] active:scale-95 transition"
+        >
+          Сменить
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Таймер до Нового года 2027 -->
+    <section class="glass-card p-5 space-y-3.5 reveal">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-semibold text-[#F5EBDD]">До Нового года 2027</h2>
+        <span class="w-2 h-2 rounded-full bg-[#E6A960] shadow-[0_0_10px_rgba(230,169,96,0.75)]"></span>
+      </div>
+
+      <div id="countdown-grid" class="grid grid-cols-4 gap-2 text-center">
+        <div class="rounded-[14px] bg-[#16110D]/60 border border-[#5C432D]/70 py-3 px-1">
+          <div id="cd-days" class="tabular-nums text-[22px] leading-none font-bold text-[#E6A960]">00</div>
+          <div id="lbl-days" class="text-[11px] text-[#B8A38E] mt-1.5">дней</div>
+        </div>
+        <div class="rounded-[14px] bg-[#16110D]/60 border border-[#5C432D]/70 py-3 px-1">
+          <div id="cd-hours" class="tabular-nums text-[22px] leading-none font-bold text-[#E6A960]">00</div>
+          <div id="lbl-hours" class="text-[11px] text-[#B8A38E] mt-1.5">часов</div>
+        </div>
+        <div class="rounded-[14px] bg-[#16110D]/60 border border-[#5C432D]/70 py-3 px-1">
+          <div id="cd-minutes" class="tabular-nums text-[22px] leading-none font-bold text-[#E6A960]">00</div>
+          <div id="lbl-minutes" class="text-[11px] text-[#B8A38E] mt-1.5">минут</div>
+        </div>
+        <div class="rounded-[14px] bg-[#16110D]/60 border border-[#5C432D]/70 py-3 px-1">
+          <div id="cd-seconds" class="tabular-nums text-[22px] leading-none font-bold text-[#E6A960]">00</div>
+          <div id="lbl-seconds" class="text-[11px] text-[#B8A38E] mt-1.5">секунд</div>
+        </div>
+      </div>
+
+      <div id="countdown-done" class="hidden text-center py-3 text-base font-semibold text-[#E6A960]">
+        С Новым 2027 годом!
+      </div>
+    </section>
+
+    <!-- 4. Встроенный аудиоплеер -->
+    <section id="player-card" class="glass-card p-5 space-y-4 reveal">
+      <div class="flex items-center gap-3.5">
+        <!-- Кнопка Play / Pause -->
+        <button
+          id="audio-toggle-btn"
+          type="button"
+          aria-label="Воспроизвести или поставить на паузу"
+          class="btn-amber w-12 h-12 shrink-0 rounded-full flex items-center justify-center cursor-pointer"
+        >
+          <!-- Иконка Play -->
+          <svg id="icon-play" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 translate-x-[1px]" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5.14v13.72a1 1 0 001.52.85l10.86-6.86a1 1 0 000-1.7L9.52 4.29A1 1 0 008 5.14z" />
+          </svg>
+          <!-- Иконка Pause -->
+          <svg id="icon-pause" xmlns="http://www.w3.org/2000/svg" class="hidden w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="5" width="4" height="14" rx="1.2" />
+            <rect x="14" y="5" width="4" height="14" rx="1.2" />
+          </svg>
+        </button>
+
+        <!-- Название трека и исполнитель -->
+        <div class="min-w-0 flex-1">
+          <div id="track-title" class="text-[15px] font-semibold text-[#F5EBDD] truncate">
+            Фоновый трек
+          </div>
+          <div id="track-artist" class="text-xs text-[#B8A38E] truncate mt-0.5">
+            Положи track.mp3 рядом с index.html
+          </div>
+        </div>
+
+        <!-- 4 полоски эквалайзера -->
+        <div class="flex items-end gap-[3px] h-5 shrink-0 px-1" aria-hidden="true">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+        </div>
+      </div>
+
+      <!-- Интерактивный прогресс-бар и время -->
+      <div class="space-y-1.5">
+        <input
+          id="audio-progress"
+          type="range"
+          min="0"
+          max="100"
+          step="0.1"
+          value="0"
+          aria-label="Перемотка трека"
+          class="amber-range"
+        />
+        <div class="flex items-center justify-between text-[11px] tabular-nums text-[#B8A38E]">
+          <span id="audio-current">00:00</span>
+          <span id="audio-duration">00:00</span>
+        </div>
+      </div>
+
+      <!-- Громкость + кнопка выбора локального mp3 для теста -->
+      <div class="flex items-center justify-between gap-3 pt-0.5">
+        <div class="flex items-center gap-2.5 flex-1 max-w-[170px]">
+          <button
+            id="audio-mute-btn"
+            type="button"
+            aria-label="Выключить или включить звук"
+            class="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-[#B8A38E] hover:text-[#E6A960] transition cursor-pointer"
+          >
+            <!-- Динамик включён -->
+            <svg id="icon-vol-on" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H3v6h3l5 4V5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.5 8.5a5 5 0 010 7" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18.5 6a9 9 0 010 12" />
+            </svg>
+            <!-- Динамик выключен -->
+            <svg id="icon-vol-off" xmlns="http://www.w3.org/2000/svg" class="hidden w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H3v6h3l5 4V5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M22 9l-6 6M16 9l6 6" />
+            </svg>
+          </button>
+
+          <input
+            id="audio-volume"
+            type="range"
+            min="0"
+            max="1"
+            step="0.01"
+            value="0.35"
+            aria-label="Громкость"
+            class="amber-range"
+          />
+        </div>
+
+        <!-- Тестовая кнопка: автоматически скрывается, когда track.mp3 или локальный файл успешно загружен -->
+        <button
+          id="audio-test-btn"
+          type="button"
+          class="hidden shrink-0 rounded-full px-3 py-1.5 text-[11px] font-medium text-[#E6A960] border border-[#5C432D] bg-[#16110D]/70 hover:bg-[#241A12] active:scale-95 transition cursor-pointer"
+        >
+          Выбрать mp3 для теста
+        </button>
+        <input id="audio-file-input" type="file" accept="audio/*" class="hidden" />
+      </div>
+    </section>
+
+    <!-- 5. Блок пожеланий на 2027 год -->
+    <section class="glass-card p-5 space-y-2.5 reveal">
+      <h2 id="wish-title" class="text-base font-semibold text-[#F5EBDD]">На 2027-й</h2>
+      <p id="wish-text" class="text-[14px] leading-[1.65] text-[#F5EBDD]/90"></p>
+    </section>
+
+    <!-- 6. Генератор коротких записок -->
+    <section class="glass-card p-5 space-y-3.5 reveal">
+      <button
+        id="note-btn"
+        type="button"
+        class="btn-amber w-full rounded-[14px] py-3.5 px-4 text-sm font-bold tracking-tight cursor-pointer"
+      >
+        Открыть записку
+      </button>
+
+      <div
+        id="note-card"
+        class="hidden rounded-[14px] bg-[#16110D]/55 border border-[#5C432D]/80 p-4"
+      >
+        <p id="note-text" class="note-box text-[14px] leading-relaxed text-[#F5EBDD]/95 text-center"></p>
+      </div>
+    </section>
+
+    <!-- 7. Чек-лист «Минимум на 2027» -->
+    <section class="glass-card p-5 space-y-4 reveal">
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="plans-title" class="text-base font-semibold text-[#F5EBDD]">Минимум на 2027</h2>
+          <span id="plans-counter" class="tabular-nums text-xs font-semibold text-[#E6A960]">0 / 5</span>
+        </div>
+
+        <div class="w-full h-1.5 rounded-full bg-[#16110D]/80 overflow-hidden border border-[#5C432D]/40">
+          <div
+            id="plans-bar"
+            class="h-full w-0 rounded-full bg-[#E6A960] transition-all duration-300 ease-out"
+          ></div>
+        </div>
+      </div>
+
+      <div id="plans-list" class="space-y-2.5">
+        <!-- Фиксированные 4 пункта заполняются из CONFIG -->
+        <label class="flex items-start gap-3 rounded-[14px] bg-[#16110D]/45 border border-[#5C432D]/60 p-3.5 cursor-pointer hover:border-[#E6A960]/45 transition">
+          <input type="checkbox" data-plan-id="p1" class="plan-checkbox sr-only" />
+          <span class="plan-box mt-0.5 w-5 h-5 shrink-0 rounded-[6px] border border-[#5C432D] bg-[#241A12] flex items-center justify-center transition">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </span>
+          <span data-plan-text="p1" class="plan-label text-[14px] leading-snug text-[#F5EBDD]/90 transition"></span>
+        </label>
+
+        <label class="flex items-start gap-3 rounded-[14px] bg-[#16110D]/45 border border-[#5C432D]/60 p-3.5 cursor-pointer hover:border-[#E6A960]/45 transition">
+          <input type="checkbox" data-plan-id="p2" class="plan-checkbox sr-only" />
+          <span class="plan-box mt-0.5 w-5 h-5 shrink-0 rounded-[6px] border border-[#5C432D] bg-[#241A12] flex items-center justify-center transition">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </span>
+          <span data-plan-text="p2" class="plan-label text-[14px] leading-snug text-[#F5EBDD]/90 transition"></span>
+        </label>
+
+        <label class="flex items-start gap-3 rounded-[14px] bg-[#16110D]/45 border border-[#5C432D]/60 p-3.5 cursor-pointer hover:border-[#E6A960]/45 transition">
+          <input type="checkbox" data-plan-id="p3" class="plan-checkbox sr-only" />
+          <span class="plan-box mt-0.5 w-5 h-5 shrink-0 rounded-[6px] border border-[#5C432D] bg-[#241A12] flex items-center justify-center transition">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </span>
+          <span data-plan-text="p3" class="plan-label text-[14px] leading-snug text-[#F5EBDD]/90 transition"></span>
+        </label>
+
+        <label class="flex items-start gap-3 rounded-[14px] bg-[#16110D]/45 border border-[#5C432D]/60 p-3.5 cursor-pointer hover:border-[#E6A960]/45 transition">
+          <input type="checkbox" data-plan-id="p4" class="plan-checkbox sr-only" />
+          <span class="plan-box mt-0.5 w-5 h-5 shrink-0 rounded-[6px] border border-[#5C432D] bg-[#241A12] flex items-center justify-center transition">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </span>
+          <span data-plan-text="p4" class="plan-label text-[14px] leading-snug text-[#F5EBDD]/90 transition"></span>
+        </label>
+
+        <!-- Редактируемый 5-й слот -->
+        <div class="flex items-center gap-3 rounded-[14px] bg-[#16110D]/45 border border-[#5C432D]/60 p-3.5 focus-within:border-[#E6A960]/60 transition">
+          <label class="shrink-0 cursor-pointer flex items-center">
+            <input type="checkbox" data-plan-id="p5" class="plan-checkbox sr-only" />
+            <span class="plan-box w-5 h-5 rounded-[6px] border border-[#5C432D] bg-[#241A12] flex items-center justify-center transition">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </span>
+          </label>
+          <input
+            id="custom-plan-input"
+            type="text"
+            maxlength="120"
+            placeholder="Свой пункт (договориться по ходу года)"
+            class="w-full bg-transparent text-[14px] text-[#F5EBDD] placeholder:text-[#B8A38E]/60 outline-none"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Лаконичный футер -->
+    <footer class="text-center pt-2 pb-2 reveal">
+      <p id="footer-text" class="text-xs text-[#B8A38E]/75">
+        все таки научился сайты делать
+      </p>
+    </footer>
+
+  </main>
+
+  <!-- Мини-тост уведомление -->
+  <div
+    id="toast"
+    role="status"
+    class="fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-3 opacity-0 pointer-events-none z-50 rounded-full px-4 py-2.5 text-xs font-medium text-[#F5EBDD] bg-[#241A12]/95 border border-[#5C432D] shadow-xl text-center max-w-[92vw]"
+  >
+    Положи track.mp3 рядом с index.html или выбери файл для теста
+  </div>
+
+  <script>
+    // =========================================================================
+    // ЕДИНЫЙ БЛОК НАСТРОЕК (CONFIG) — всё редактируется прямо здесь
+    // =========================================================================
+    const CONFIG = {
+      // Заголовок и подзаголовок (без точного числа)
+      title: 'Тот самый вечер',
+      subtitle: 'Ноябрь 2026 • воспоминание',
+
+      // Путь к фото рядом с index.html, позиция кадра и подпись
+      photoSrc: 'photo.jpg',
+      photoPosition: 'center 75%',
+      photoCaption: 'Тот вечер с котом',
+
+      // Целевая дата для таймера (1 января 2027, 00:00:00)
+      targetDate: '2027-01-01T00:00:00',
+
+      // Пожелание на 2027 год
+      wishTitle: 'На 2027-й',
+      wishText:
+        'Пусть следующий год будет без лишней суеты и тупых качелей. Побольше нормальных дней, спокойной головы, удачных планов и поводов выбираться из дома. Хороших людей рядом и поменьше ерунды, которая просто тратит нервы.',
+
+      // Записки для кнопки «Открыть записку» (легко заменить своими шутками)
+      notes: [
+        'Если день пошёл не по плану — закрывай его до утра, завтра всё обычно проще.',
+        'Половина вещей, из-за которых мы паримся, через неделю вообще не имеет значения.',
+        'Пусть в 2027-м чаще везёт в мелочах — от погоды до нужного автобуса.',
+        'Не забывай нормально отдыхать раньше, чем батарейка сядет в ноль.',
+        'Самые нормальные моменты часто случаются, когда никто ничего не планировал.',
+        'Меньше накручивать лишнего в голове и больше делать как реально по кайфу.',
+        'Один нормальный разговор всегда экономит неделю тупых догадок.',
+        'Не надо всё успевать сегодня — главное, чтобы завтра не хотелось всё удалить.',
+        'Если что-то бесит второй день подряд, скорее всего, на это пора просто забить.'
+      ],
+
+      // Чек-лист «Минимум на 2027»
+      plansTitle: 'Минимум на 2027',
+      plans: [
+        'Пережить учебный год без лишних нервов и нормально отметить начало лета',
+        'Купить ту самую фигню, на которую всё время жалко денег',
+        'Закрыть один большой хвост, который тянется ещё с 2026-го',
+        'Найти новое место в городе, где оба ещё не были'
+      ],
+      customPlanPlaceholder: 'Свой пункт (договориться по ходу года)',
+
+      // Встроенный аудиоплеер (можно вписать, например, "Nujabes — Aruarian Dance")
+      trackSrc: 'track.mp3',
+      trackTitle: 'Фоновый трек',
+      trackVolume: 0.35,
+
+      // Строгий текст футера
+      footerText: 'все таки научился сайты делать'
+    };
+
+    // =========================================================================
+    // ПРИМЕНЕНИЕ CONFIG К РАЗМЕТКЕ
+    // =========================================================================
+    document.title = CONFIG.title;
+    document.getElementById('hero-title').textContent = CONFIG.title;
+    document.getElementById('hero-subtitle').textContent = CONFIG.subtitle;
+    document.getElementById('photo-caption').textContent = CONFIG.photoCaption;
+    document.getElementById('wish-title').textContent = CONFIG.wishTitle;
+    document.getElementById('wish-text').textContent = CONFIG.wishText;
+    document.getElementById('plans-title').textContent = CONFIG.plansTitle;
+    document.getElementById('custom-plan-input').placeholder = CONFIG.customPlanPlaceholder;
+    document.getElementById('footer-text').textContent = CONFIG.footerText;
+
+    document.getElementById('track-title').textContent = CONFIG.trackTitle;
+    document.getElementById('track-artist').textContent = `Файл: ${CONFIG.trackSrc}`;
+
+    CONFIG.plans.forEach((text, index) => {
+      const el = document.querySelector(`[data-plan-text="p${index + 1}"]`);
+      if (el) el.textContent = text;
+    });
+
+    // =========================================================================
+    // МИНИ-ТОСТ УВЕДОМЛЕНИЕ
+    // =========================================================================
+    const toast = document.getElementById('toast');
+    let toastTimer = null;
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // =========================================================================
+    // ФОТОГРАФИЯ: ЗАГРУЗКА photo.jpg + ФОЛЛБЭК ДЛЯ ПРЕДПРОСМОТРА
+    // =========================================================================
+    const photoImg = document.getElementById('photo-img');
+    const photoPlaceholder = document.getElementById('photo-placeholder');
+    const photoInput = document.getElementById('photo-input');
+    const photoChangeBtn = document.getElementById('photo-change-btn');
+    let activePhotoUrl = null;
+
+    photoImg.src = CONFIG.photoSrc;
+    photoImg.style.objectPosition = CONFIG.photoPosition;
+
+    function showPhotoPlaceholder() {
+      photoImg.classList.add('hidden');
+      photoPlaceholder.classList.remove('hidden');
+    }
+
+    function showPhotoImage(src) {
+      photoImg.src = src;
+      photoImg.classList.remove('hidden');
+      photoPlaceholder.classList.add('hidden');
+    }
+
+    photoImg.addEventListener('error', () => {
+      if (!activePhotoUrl) {
+        showPhotoPlaceholder();
+      }
+    });
+
+    photoPlaceholder.addEventListener('click', () => photoInput.click());
+    photoChangeBtn.addEventListener('click', () => photoInput.click());
+
+    photoInput.addEventListener('change', (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      if (activePhotoUrl) {
+        URL.revokeObjectURL(activePhotoUrl);
+      }
+      activePhotoUrl = URL.createObjectURL(file);
+      showPhotoImage(activePhotoUrl);
+    });
+
+    // =========================================================================
+    // ТАЙМЕР ДО 2027 ГОДА С ПРАВИЛЬНЫМ РУССКИМ СКЛОНЕНИЕМ
+    // =========================================================================
+    function declOfNum(number, titles) {
+      const cases = [2, 0, 1, 1, 1, 2];
+      return titles[
+        number % 100 > 4 && number % 100 < 20
+          ? 2
+          : cases[number % 10 < 5 ? number % 10 : 5]
+      ];
+    }
+
+    const TARGET_TIME = new Date(CONFIG.targetDate).getTime();
+
+    function updateCountdown() {
+      const diff = TARGET_TIME - Date.now();
+      const grid = document.getElementById('countdown-grid');
+      const done = document.getElementById('countdown-done');
+
+      if (diff <= 0) {
+        grid.classList.add('hidden');
+        done.classList.remove('hidden');
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+
+      document.getElementById('lbl-days').textContent = declOfNum(days, ['день', 'дня', 'дней']);
+      document.getElementById('lbl-hours').textContent = declOfNum(hours, ['час', 'часа', 'часов']);
+      document.getElementById('lbl-minutes').textContent = declOfNum(minutes, ['минута', 'минуты', 'минут']);
+      document.getElementById('lbl-seconds').textContent = declOfNum(seconds, ['секунда', 'секунды', 'секунд']);
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // =========================================================================
+    // ВСТРОЕННЫЙ HTML5 АУДИОПЛЕЕР (БЕЗ АВТОЗАПУСКА, FADE-IN / FADE-OUT)
+    // =========================================================================
+    const audio = document.getElementById('bgAudio');
+    const playerCard = document.getElementById('player-card');
+    const toggleBtn = document.getElementById('audio-toggle-btn');
+    const iconPlay = document.getElementById('icon-play');
+    const iconPause = document.getElementById('icon-pause');
+    const progressEl = document.getElementById('audio-progress');
+    const currentEl = document.getElementById('audio-current');
+    const durationEl = document.getElementById('audio-duration');
+    const volumeEl = document.getElementById('audio-volume');
+    const muteBtn = document.getElementById('audio-mute-btn');
+    const iconVolOn = document.getElementById('icon-vol-on');
+    const iconVolOff = document.getElementById('icon-vol-off');
+    const audioTestBtn = document.getElementById('audio-test-btn');
+    const audioFileInput = document.getElementById('audio-file-input');
+    const trackTitleEl = document.getElementById('track-title');
+    const trackArtistEl = document.getElementById('track-artist');
+
+    audio.src = CONFIG.trackSrc;
+
+    let audioReady = false;
+    let isSeeking = false;
+    let isMuted = false;
+    let targetVolume = CONFIG.trackVolume;
+    let lastNonZeroVolume = CONFIG.trackVolume;
+    let fadeFrame = null;
+    let activeAudioUrl = null;
+
+    audio.volume = 0;
+    volumeEl.value = String(CONFIG.trackVolume);
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '00:00';
+      const total = Math.floor(sec);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateRangeFill(input, percent) {
+      const clamped = Math.max(0, Math.min(100, percent));
+      input.style.background = `linear-gradient(to right, #E6A960 ${clamped}%, rgba(245, 235, 221, 0.14) ${clamped}%)`;
+    }
+
+    function syncVolumeUI() {
+      const effectiveVol = isMuted ? 0 : targetVolume;
+      updateRangeFill(volumeEl, effectiveVol * 100);
+      iconVolOn.classList.toggle('hidden', isMuted || targetVolume === 0);
+      iconVolOff.classList.toggle('hidden', !isMuted && targetVolume > 0);
+    }
+
+    function setPlayingUI(playing) {
+      playerCard.classList.toggle('is-playing', playing);
+      iconPlay.classList.toggle('hidden', playing);
+      iconPause.classList.toggle('hidden', !playing);
+    }
+
+    function cancelFade() {
+      if (fadeFrame !== null) {
+        cancelAnimationFrame(fadeFrame);
+        fadeFrame = null;
+      }
+    }
+
+    function fadeVolumeTo(goal, duration, onComplete) {
+      cancelFade();
+      const startVol = audio.volume;
+      const startTime = performance.now();
+
+      function step(now) {
+        const progress = Math.min(1, (now - startTime) / duration);
+        audio.volume = Math.max(0, Math.min(1, startVol + (goal - startVol) * progress));
+
+        if (progress < 1) {
+          fadeFrame = requestAnimationFrame(step);
+        } else {
+          fadeFrame = null;
+          if (typeof onComplete === 'function') onComplete();
+        }
+      }
+
+      fadeFrame = requestAnimationFrame(step);
+    }
+
+    function playWithFade() {
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise
+          .then(() => {
+            setPlayingUI(true);
+            const destVol = isMuted ? 0 : targetVolume;
+            fadeVolumeTo(destVol, 420);
+          })
+          .catch(() => {
+            setPlayingUI(false);
+            if (!audioReady) {
+              audioTestBtn.classList.remove('hidden');
+              showToast('Положи track.mp3 рядом с index.html или выбери файл для теста');
+            } else {
+              showToast('Не удалось запустить аудио — попробуй нажать ещё раз');
+            }
+          });
+      } else {
+        setPlayingUI(true);
+        fadeVolumeTo(isMuted ? 0 : targetVolume, 420);
+      }
+    }
+
+    function pauseWithFade() {
+      setPlayingUI(false);
+      fadeVolumeTo(0, 420, () => {
+        audio.pause();
+      });
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      if (!audioReady && audio.readyState < 1) {
+        audioTestBtn.classList.remove('hidden');
+        showToast('Положи track.mp3 рядом с index.html или выбери файл для теста');
+        return;
+      }
+
+      if (audio.paused) {
+        playWithFade();
+      } else {
+        pauseWithFade();
+      }
+    });
+
+    // События готовности и ошибки загрузки аудиофайла
+    function markAudioReady() {
+      audioReady = true;
+      audioTestBtn.classList.add('hidden');
+      durationEl.textContent = formatTime(audio.duration);
+    }
+
+    audio.addEventListener('loadedmetadata', markAudioReady);
+    audio.addEventListener('canplay', markAudioReady);
+
+    audio.addEventListener('error', () => {
+      if (!activeAudioUrl) {
+        audioReady = false;
+        setPlayingUI(false);
+        audioTestBtn.classList.remove('hidden');
+      }
+    });
+
+    // Обновление прогресса воспроизведения
+    audio.addEventListener('timeupdate', () => {
+      if (isSeeking || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+      const pct = (audio.currentTime / audio.duration) * 100;
+      progressEl.value = String(pct);
+      updateRangeFill(progressEl, pct);
+      currentEl.textContent = formatTime(audio.currentTime);
+    });
+
+    audio.addEventListener('pause', () => {
+      if (!fadeFrame) setPlayingUI(false);
+    });
+
+    // Перемотка трека
+    progressEl.addEventListener('input', () => {
+      isSeeking = true;
+      const pct = Number(progressEl.value);
+      updateRangeFill(progressEl, pct);
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        currentEl.textContent = formatTime((pct / 100) * audio.duration);
+      }
+    });
+
+    progressEl.addEventListener('change', () => {
+      const pct = Number(progressEl.value);
+      if (Number.isFinite(audio.duration) && audio.duration > 0) {
+        audio.currentTime = (pct / 100) * audio.duration;
+      }
+      isSeeking = false;
+    });
+
+    // Громкость и mute/unmute
+    volumeEl.addEventListener('input', () => {
+      cancelFade();
+      targetVolume = Number(volumeEl.value);
+      isMuted = targetVolume === 0;
+      if (targetVolume > 0) lastNonZeroVolume = targetVolume;
+      if (!audio.paused) audio.volume = targetVolume;
+      syncVolumeUI();
+    });
+
+    muteBtn.addEventListener('click', () => {
+      cancelFade();
+      if (isMuted || targetVolume === 0) {
+        isMuted = false;
+        targetVolume = lastNonZeroVolume > 0 ? lastNonZeroVolume : CONFIG.trackVolume;
+        volumeEl.value = String(targetVolume);
+        if (!audio.paused) audio.volume = targetVolume;
+      } else {
+        isMuted = true;
+        volumeEl.value = '0';
+        if (!audio.paused) audio.volume = 0;
+      }
+      syncVolumeUI();
+    });
+
+    // Выбор локального аудиофайла для теста
+    audioTestBtn.addEventListener('click', () => audioFileInput.click());
+
+    audioFileInput.addEventListener('change', (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      cancelFade();
+      audio.pause();
+      setPlayingUI(false);
+
+      if (activeAudioUrl) {
+        URL.revokeObjectURL(activeAudioUrl);
+      }
+      activeAudioUrl = URL.createObjectURL(file);
+      audio.src = activeAudioUrl;
+      audio.load();
+
+      // Показываем имя выбранного файла без расширения
+      trackTitleEl.textContent = file.name.replace(/\.[^/.]+$/, '');
+      trackArtistEl.textContent = 'Локальный тест (не забудь положить track.mp3)';
+
+      progressEl.value = '0';
+      updateRangeFill(progressEl, 0);
+      currentEl.textContent = '00:00';
+      audioTestBtn.classList.add('hidden');
+      showToast('Трек загружен — нажми Play');
+    });
+
+    updateRangeFill(progressEl, 0);
+    syncVolumeUI();
+
+    // =========================================================================
+    // ГЕНЕРАТОР ЗАПИСОК (БЕЗ ПОВТОРОВ ПОДРЯД) + ИСКРЫ
+    // =========================================================================
+    const noteBtn = document.getElementById('note-btn');
+    const noteCard = document.getElementById('note-card');
+    const noteText = document.getElementById('note-text');
+    let lastNoteIndex = -1;
+
+    function pickNoteIndex() {
+      const list = CONFIG.notes;
+      if (list.length <= 1) return 0;
+      let next = lastNoteIndex;
+      while (next === lastNoteIndex) {
+        next = Math.floor(Math.random() * list.length);
+      }
+      return next;
+    }
+
+    noteBtn.addEventListener('click', () => {
+      const rect = noteBtn.getBoundingClientRect();
+      spawnSparks(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+      const isFirstOpen = noteCard.classList.contains('hidden');
+      const nextIndex = pickNoteIndex();
+      lastNoteIndex = nextIndex;
+
+      if (isFirstOpen) {
+        noteText.textContent = CONFIG.notes[nextIndex];
+        noteCard.classList.remove('hidden');
+        noteBtn.textContent = 'Ещё записку';
+      } else {
+        noteText.classList.add('is-updating');
+        setTimeout(() => {
+          noteText.textContent = CONFIG.notes[nextIndex];
+          noteText.classList.remove('is-updating');
+        }, 180);
+      }
+    });
+
+    // =========================================================================
+    // ЧЕК-ЛИСТ «МИНИМУМ НА 2027» + СОХРАНЕНИЕ В localStorage
+    // =========================================================================
+    const PLANS_KEY = 'nfc_2027_plans_state';
+    const CUSTOM_TEXT_KEY = 'nfc_2027_custom_plan';
+
+    const planCheckboxes = Array.from(document.querySelectorAll('.plan-checkbox'));
+    const customInput = document.getElementById('custom-plan-input');
+    const plansCounter = document.getElementById('plans-counter');
+    const plansBar = document.getElementById('plans-bar');
+
+    function safeGet(key, fallback) {
+      try {
+        const val = localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function safeSet(key, val) {
+      try {
+        localStorage.setItem(key, val);
+      } catch {
+        // Игнорируем, если localStorage недоступен
+      }
+    }
+
+    function syncPlansProgress() {
+      const checkedCount = planCheckboxes.filter((cb) => cb.checked).length;
+      const total = planCheckboxes.length;
+      plansCounter.textContent = `${checkedCount} / ${total}`;
+      plansBar.style.width = `${(checkedCount / total) * 100}%`;
+
+      const customCheckbox = document.querySelector('[data-plan-id="p5"]');
+      if (customCheckbox) {
+        customInput.classList.toggle('line-through', customCheckbox.checked);
+        customInput.classList.toggle('opacity-60', customCheckbox.checked);
+      }
+    }
+
+    let savedPlans = {};
+    try {
+      savedPlans = JSON.parse(safeGet(PLANS_KEY, '{}'));
+    } catch {
+      savedPlans = {};
+    }
+
+    planCheckboxes.forEach((cb) => {
+      const id = cb.dataset.planId;
+      cb.checked = Boolean(savedPlans[id]);
+      cb.addEventListener('change', () => {
+        savedPlans[id] = cb.checked;
+        safeSet(PLANS_KEY, JSON.stringify(savedPlans));
+        syncPlansProgress();
+      });
+    });
+
+    customInput.value = safeGet(CUSTOM_TEXT_KEY, '');
+    customInput.addEventListener('input', () => {
+      safeSet(CUSTOM_TEXT_KEY, customInput.value);
+    });
+
+    syncPlansProgress();
+
+    // =========================================================================
+    // ПОЯВЛЕНИЕ КАРТОЧЕК ПРИ ПРОКРУТКЕ
+    // =========================================================================
+    const revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
+
+    document.querySelectorAll('.reveal').forEach((el) => {
+      if (!el.classList.contains('visible')) {
+        revealObserver.observe(el);
+      }
+    });
+
+    // =========================================================================
+    // CANVAS: МЕДЛЕННО ПАДАЮЩИЕ ТЁПЛЫЕ ОГОНЬКИ И ЗОЛОТИСТЫЕ ИСКРЫ
+    // =========================================================================
+    const ambientCanvas = document.getElementById('ambient-canvas');
+    const ambientCtx = ambientCanvas.getContext('2d');
+    const sparkCanvas = document.getElementById('spark-canvas');
+    const sparkCtx = sparkCanvas.getContext('2d');
+
+    let vw = 0;
+    let vh = 0;
+    let particles = [];
+    let sparks = [];
+
+    function resizeCanvases() {
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      ambientCanvas.width = vw;
+      ambientCanvas.height = vh;
+      sparkCanvas.width = vw;
+      sparkCanvas.height = vh;
+    }
+
+    function initParticles() {
+      const count = Math.min(34, Math.max(18, Math.floor(vw / 18)));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * vw,
+        y: Math.random() * vh,
+        r: Math.random() * 2.2 + 0.9,
+        vy: Math.random() * 0.35 + 0.16,
+        vx: (Math.random() - 0.5) * 0.14,
+        alpha: Math.random() * 0.32 + 0.1,
+        phase: Math.random() * Math.PI * 2,
+        warm: Math.random() > 0.35
+      }));
+    }
+
+    function spawnSparks(originX, originY) {
+      const colors = ['#E6A960', '#F5D09B', '#F5EBDD', '#C9893F'];
+      for (let i = 0; i < 18; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 3.4 + 1.2;
+        sparks.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.4,
+          size: Math.random() * 2.4 + 1.3,
+          life: 1,
+          decay: Math.random() * 0.024 + 0.02,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    function animate() {
+      // Падающие тёплые огоньки/снежинки
+      ambientCtx.clearRect(0, 0, vw, vh);
+      particles.forEach((p) => {
+        p.phase += 0.014;
+        p.x += p.vx + Math.sin(p.phase) * 0.14;
+        p.y += p.vy;
+
+        if (p.y - p.r > vh) {
+          p.y = -p.r;
+          p.x = Math.random() * vw;
+        }
+        if (p.x - p.r > vw) p.x = -p.r;
+        if (p.x + p.r < 0) p.x = vw + p.r;
+
+        ambientCtx.fillStyle = p.warm
+          ? `rgba(230, 169, 96, ${p.alpha})`
+          : `rgba(245, 235, 221, ${p.alpha * 0.8})`;
+        ambientCtx.beginPath();
+        ambientCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ambientCtx.fill();
+      });
+
+      // Искры при клике на кнопку
+      sparkCtx.clearRect(0, 0, vw, vh);
+      sparks = sparks.filter((s) => s.life > 0);
+      sparks.forEach((s) => {
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.08;
+        s.life -= s.decay;
+
+        sparkCtx.globalAlpha = Math.max(0, s.life);
+        sparkCtx.fillStyle = s.color;
+        sparkCtx.beginPath();
+        sparkCtx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        sparkCtx.fill();
+      });
+      sparkCtx.globalAlpha = 1;
+
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvases();
+      initParticles();
+    });
+
+    window.onload = () => {
+      resizeCanvases();
+      initParticles();
+      animate();
+    };
+  </script>
+</body>
+</html>
